@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ネームプレート作成ツール | GOAT10 STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Cinzel:wght@500;700&family=Oswald:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ --burg:#6e1423; --ink:#222; --bg:#f4f1ec; --card:#fff; --line:#ddd6cc;}
+*{ box-sizing:border-box; margin:0; padding:0;}
+body{ font-family:"Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); padding:20px 14px 48px;}
+.wrap{ max-width:560px; margin:0 auto;}
+header{ text-align:center; margin-bottom:18px;}
+header h1{ font-size:21px; font-weight:700; letter-spacing:.04em;}
+header p{ font-size:12px; color:#777; margin-top:4px; letter-spacing:.14em;}
+.card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px;}
+.card h2{ font-size:13px; color:#888; font-weight:500; text-align:center; margin-bottom:12px; letter-spacing:.08em;}
+canvas{ width:100%; height:auto; display:block; border-radius:6px;}
+label{ display:block; font-size:13px; font-weight:500; margin:14px 0 6px;}
+label:first-of-type{ margin-top:0;}
+input[type=text], select{ width:100%; font-size:16px; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; font-family:inherit;}
+input[type=text]:focus, select:focus{ outline:2px solid var(--burg); outline-offset:0; border-color:transparent;}
+.btn{ display:block; width:100%; border:none; border-radius:10px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; background:#2f7fd0; color:#fff;}
+.btn:active{ opacity:.85;}
+.howto{ font-size:13.5px; line-height:2; padding-left:1.2em;}
+footer{ text-align:center; font-size:11px; color:#aaa; letter-spacing:.18em; margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ネームプレート作成ツール</h1>
+<p>GOAT10 STUDIO</p>
+</header>
+
+<div class="card">
+<h2>リアルタイムプレビュー</h2>
+<canvas id="cv" width="1206" height="905"></canvas>
+</div>
+
+<div class="card">
+<label for="plate">プレート</label>
+<select id="plate">
+<option value="silver">プレート1（シルバー）</option>
+<option value="gold">プレート2（ゴールド）</option>
+<option value="black">プレート3（ブラック）</option>
+</select>
+
+<label for="top">上部サブネーム</label>
+<input type="text" id="top" value="FC BARCELONA" maxlength="40">
+
+<label for="main">メインネーム（中央）</label>
+<input type="text" id="main" value="LIONEL MESSI" maxlength="30">
+
+<label for="bottom">下部サブネーム（斜体）</label>
+<input type="text" id="bottom" value="&quot;The Legend of Barcelona&quot;" maxlength="50">
+
+<label for="font">フォント</label>
+<select id="font">
+<option value="Montserrat">Montserrat（サンセリフ/モダン）</option>
+<option value="Cinzel">Cinzel（クラシック/セリフ）</option>
+<option value="Oswald">Oswald（スポーティ）</option>
+<option value="Playfair Display">Playfair Display（エレガント）</option>
+</select>
+
+<label for="color">文字色</label>
+<select id="color">
+<option value="auto">プレートに合わせる（自動）</option>
+<option value="black">ブラック</option>
+<option value="white">ホワイト</option>
+<option value="gold">ゴールド</option>
+<option value="silver">シルバー</option>
+</select>
+</div>
+
+<button class="btn" id="save">画像（PNG）を保存</button>
+
+<div class="card" style="margin-top:14px;">
+<h2>使い方</h2>
+<ol class="howto">
+<li>プレートカラー、ネーム、フォントを自由に選んでください。</li>
+<li>デザインが完成したら「画像（PNG）を保存」を押して画像をダウンロード。</li>
+<li>ダウンロードした画像をコンビニ等でで写真プリント。</li>
+<li>プレート部分をカットして額縁の窓にはめ込み、裏からテープで止めれば完成です。</li>
+</ol>
+</div>
+
+<footer>GOAT10 STUDIO</footer>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 1206, H = 905;
+// プレートの位置（テンプレート画像内の実測比率）
+const PX = W * 0.1177, PY = H * 0.2762, PW = W * 0.7811, PH = H * 0.4696;
+
+const $ = id => document.getElementById(id);
+const els = { plate: $('plate'), top: $('top'), main: $('main'), bottom: $('bottom'), font: $('font'), color: $('color')};
+
+const IMGS = {};
+['silver','gold','black'].forEach(k => {
+const im = new Image();
+im.onload = draw;
+im.src = 'plate-' + k + '.jpg';
+IMGS[k] = im;
+});
+
+const AUTO = { silver:'black', gold:'black', black:'gold'};
+const COLORS = {
+black: { fill:'#1b1b1b', shadow:'rgba(255,255,255,.45)'},
+white: { fill:'#f6f6f4', shadow:'rgba(0,0,0,.40)'},
+gold: { fill:'#d9b23c', shadow:'rgba(0,0,0,.45)'},
+silver: { fill:'#cfd2d6', shadow:'rgba(0,0,0,.40)'}
+};
+
+function draw(){
+const im = IMGS[els.plate.value];
+if(!im ||!im.complete ||!im.naturalWidth) return;
+ctx.drawImage(im, 0, 0, W, H);
+
+const colorKey = els.color.value === 'auto'? AUTO[els.plate.value]: els.color.value;
+const c = COLORS[colorKey];
+const fam = els.font.value;
+const cx = PX + PW/2;
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+try{ ctx.letterSpacing = '8px';}catch(e){}
+
+const drawLine = (text, y, font) => {
+if(!text) return;
+ctx.font = font;
+const maxW = PW - 120;
+const wdt = ctx.measureText(text).width;
+if(wdt > maxW){
+const m = font.match(/(\d+)px/);
+const size = Math.floor(parseInt(m[1]) * maxW / wdt);
+ctx.font = font.replace(/\d+px/, size + 'px');
+}
+ctx.fillStyle = c.shadow;
+ctx.fillText(text, cx, y + 2);
+ctx.fillStyle = c.fill;
+ctx.fillText(text, cx, y);
+};
+
+drawLine(els.top.value.toUpperCase(), PY + PH*0.24, `500 37px "${fam}", sans-serif`);
+drawLine(els.main.value.toUpperCase(), PY + PH*0.52, `800 95px "${fam}", sans-serif`);
+drawLine(els.bottom.value, PY + PH*0.79, `italic 500 43px "Playfair Display", serif`);
+try{ ctx.letterSpacing = '0px';}catch(e){}
+}
+
+['plate','top','main','bottom','font','color'].forEach(id => {
+els[id].addEventListener('input', draw);
+els[id].addEventListener('change', draw);
+});
+
+$('save').addEventListener('click', () => {
+cv.toBlob(blob => {
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'nameplate.png';
+a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}, 'image/png');
+});
+
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(draw);}
+</script>
+</body>
+</html>
