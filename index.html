@@ -6,9 +6,9 @@
 <title>ネームプレート作成ツール | GOAT10 STUDIO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Cinzel:wght@500;700&family=Oswald:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{ --burg:#6e1423; --ink:#222; --bg:#f4f1ec; --card:#fff; --line:#ddd6cc;}
+:root{ --burg:#6e1423; --ink:#222; --bg:#f4f1ec; --card:#fff; --line:#ddd6cc; --blue:#2f7fd0;}
 *{ box-sizing:border-box; margin:0; padding:0;}
 body{ font-family:"Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); padding:20px 14px 48px;}
 .wrap{ max-width:560px; margin:0 auto;}
@@ -17,12 +17,20 @@ header h1{ font-size:21px; font-weight:700; letter-spacing:.04em;}
 header p{ font-size:12px; color:#777; margin-top:4px; letter-spacing:.14em;}
 .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px;}
 .card h2{ font-size:13px; color:#888; font-weight:500; text-align:center; margin-bottom:12px; letter-spacing:.08em;}
+.card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;}
+.card-head h2{ margin:0;}
+.reset{ background:#d64541; color:#fff; border:none; border-radius:7px; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;}
 canvas{ width:100%; height:auto; display:block; border-radius:6px;}
 label{ display:block; font-size:13px; font-weight:500; margin:14px 0 6px;}
-label:first-of-type{ margin-top:0;}
 input[type=text], select{ width:100%; font-size:16px; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; font-family:inherit;}
 input[type=text]:focus, select:focus{ outline:2px solid var(--burg); outline-offset:0; border-color:transparent;}
-.btn{ display:block; width:100%; border:none; border-radius:10px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; background:#2f7fd0; color:#fff;}
+.slider-row{ display:flex; align-items:center; gap:12px;}
+.slider-row input[type=range]{ flex:1; accent-color:var(--blue); height:28px;}
+.slider-val{ font-size:13.5px; color:#555; min-width:58px; text-align:right; font-variant-numeric:tabular-nums;}
+.color-row{ display:flex; align-items:center; gap:12px;}
+.color-row select{ flex:1;}
+input[type=color]{ width:56px; height:44px; border:1px solid var(--line); border-radius:9px; background:#fff; padding:3px; cursor:pointer;}
+.btn{ display:block; width:100%; border:none; border-radius:10px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; background:var(--blue); color:#fff;}
 .btn:active{ opacity:.85;}
 .howto{ font-size:13.5px; line-height:2; padding-left:1.2em;}
 footer{ text-align:center; font-size:11px; color:#aaa; letter-spacing:.18em; margin-top:22px;}
@@ -41,38 +49,68 @@ footer{ text-align:center; font-size:11px; color:#aaa; letter-spacing:.18em; mar
 </div>
 
 <div class="card">
-<label for="plate">プレート</label>
+<div class="card-head">
+<h2>プレート &amp; テキスト設定</h2>
+<button class="reset" id="reset" type="button">初期化</button>
+</div>
+
+<label for="plate">背景プレート選択</label>
 <select id="plate">
 <option value="silver">プレート1（シルバー）</option>
 <option value="gold">プレート2（ゴールド）</option>
 <option value="black">プレート3（ブラック）</option>
 </select>
 
-<label for="top">上部サブネーム</label>
+<label for="top">上部サブネーム（英語）</label>
 <input type="text" id="top" value="FC BARCELONA" maxlength="40">
 
 <label for="main">メインネーム（中央）</label>
 <input type="text" id="main" value="LIONEL MESSI" maxlength="30">
 
-<label for="bottom">下部サブネーム（斜体）</label>
+<label for="bottom">下部サブネーム（英語）</label>
 <input type="text" id="bottom" value="&quot;The Legend of Barcelona&quot;" maxlength="50">
 
 <label for="font">フォント</label>
 <select id="font">
-<option value="Montserrat">Montserrat（サンセリフ/モダン）</option>
-<option value="Cinzel">Cinzel（クラシック/セリフ）</option>
-<option value="Oswald">Oswald（スポーティ）</option>
-<option value="Playfair Display">Playfair Display（エレガント）</option>
+<option value="times">Times New Roman</option>
+<option value="playfair">Playfair Display（高級なセリフ）</option>
+<option value="cormorant">Cormorant Garamond（クラシックなセリフ）</option>
+<option value="georgia">Georgia</option>
+<option value="montserrat">Montserrat（モダン・サンセリフ）</option>
 </select>
 
-<label for="color">文字色</label>
-<select id="color">
+<label for="colorMode">文字色</label>
+<div class="color-row">
+<select id="colorMode">
 <option value="auto">プレートに合わせる（自動）</option>
-<option value="black">ブラック</option>
-<option value="white">ホワイト</option>
-<option value="gold">ゴールド</option>
-<option value="silver">シルバー</option>
+<option value="custom">自分で選ぶ</option>
 </select>
+<input type="color" id="colorVal" value="#d9b23c">
+</div>
+
+<label for="mainSize">メイン文字サイズ</label>
+<div class="slider-row">
+<input type="range" id="mainSize" min="60" max="240" step="1" value="150">
+<span class="slider-val" id="mainSizeVal">150px</span>
+</div>
+
+<label for="subSize">サブ文字サイズ</label>
+<div class="slider-row">
+<input type="range" id="subSize" min="24" max="120" step="1" value="60">
+<span class="slider-val" id="subSizeVal">60px</span>
+</div>
+
+<label for="spacing">文字の行間隔</label>
+<div class="slider-row">
+<input type="range" id="spacing" min="40" max="240" step="1" value="150">
+<span class="slider-val" id="spacingVal">150px</span>
+</div>
+
+<label for="offsetY">文字全体の上下位置（微調整）</label>
+<div class="slider-row">
+<input type="range" id="offsetY" min="-60" max="60" step="1" value="0">
+<span class="slider-val" id="offsetYVal">0px</span>
+</div>
 </div>
 
 <button class="btn" id="save">画像（PNG）を保存</button>
@@ -96,9 +134,15 @@ const ctx = cv.getContext('2d');
 const W = 1206, H = 905;
 // プレートの位置（テンプレート画像内の実測比率）
 const PX = W * 0.1177, PY = H * 0.2762, PW = W * 0.7811, PH = H * 0.4696;
+// スライダー表示値 → 描画pxへの換算（初期値で元の見た目に一致するよう調整）
+const K_MAIN = 95/150, K_SUB = 40/60, K_GAP = 117/150, K_OFF = 0.78;
 
 const $ = id => document.getElementById(id);
-const els = { plate: $('plate'), top: $('top'), main: $('main'), bottom: $('bottom'), font: $('font'), color: $('color')};
+const els = {
+plate: $('plate'), top: $('top'), main: $('main'), bottom: $('bottom'),
+font: $('font'), colorMode: $('colorMode'), colorVal: $('colorVal'),
+mainSize: $('mainSize'), subSize: $('subSize'), spacing: $('spacing'), offsetY: $('offsetY')
+};
 
 const IMGS = {};
 ['silver','gold','black'].forEach(k => {
@@ -108,63 +152,102 @@ im.src = 'plate-' + k + '.jpg';
 IMGS[k] = im;
 });
 
-const AUTO = { silver:'black', gold:'black', black:'gold'};
-const COLORS = {
-black: { fill:'#1b1b1b', shadow:'rgba(255,255,255,.45)'},
-white: { fill:'#f6f6f4', shadow:'rgba(0,0,0,.40)'},
-gold: { fill:'#d9b23c', shadow:'rgba(0,0,0,.45)'},
-silver: { fill:'#cfd2d6', shadow:'rgba(0,0,0,.40)'}
+const FONTS = {
+times: { main:'"Times New Roman", Times, serif', sub:'"Times New Roman", Times, serif'},
+playfair: { main:'"Playfair Display", serif', sub:'"Playfair Display", serif'},
+cormorant: { main:'"Cormorant Garamond", serif', sub:'"Cormorant Garamond", serif'},
+georgia: { main:'Georgia, serif', sub:'Georgia, serif'},
+montserrat: { main:'"Montserrat", sans-serif', sub:'"Montserrat", sans-serif'}
 };
+const AUTO_COLOR = { silver:'#1b1b1b', gold:'#1b1b1b', black:'#d9b23c'};
+
+function shadowFor(hex){
+// 明るい文字には暗い影、暗い文字には明るい影
+const n = parseInt(hex.slice(1), 16);
+const lum = (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255;
+return lum > 0.5? 'rgba(0,0,0,.40)': 'rgba(255,255,255,.45)';
+}
 
 function draw(){
 const im = IMGS[els.plate.value];
 if(!im ||!im.complete ||!im.naturalWidth) return;
 ctx.drawImage(im, 0, 0, W, H);
 
-const colorKey = els.color.value === 'auto'? AUTO[els.plate.value]: els.color.value;
-const c = COLORS[colorKey];
-const fam = els.font.value;
-const cx = PX + PW/2;
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-try{ ctx.letterSpacing = '8px';}catch(e){}
+const fill = els.colorMode.value === 'auto'? AUTO_COLOR[els.plate.value]: els.colorVal.value;
+const shadow = shadowFor(fill);
+const fam = FONTS[els.font.value];
 
-const drawLine = (text, y, font) => {
+const mainPx = parseInt(els.mainSize.value) * K_MAIN;
+const subPx = parseInt(els.subSize.value) * K_SUB;
+const gap = parseInt(els.spacing.value) * K_GAP;
+const off = parseInt(els.offsetY.value) * K_OFF;
+
+const cx = PX + PW/2;
+const cy = PY + PH/2 + off;
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+try{ ctx.letterSpacing = '6px';}catch(e){}
+
+const drawLine = (text, y, px, famStr, weight, italic) => {
 if(!text) return;
-ctx.font = font;
+let size = px;
+ctx.font = `${italic? 'italic ': ''}${weight} ${size}px ${famStr}`;
 const maxW = PW - 120;
 const wdt = ctx.measureText(text).width;
 if(wdt > maxW){
-const m = font.match(/(\d+)px/);
-const size = Math.floor(parseInt(m[1]) * maxW / wdt);
-ctx.font = font.replace(/\d+px/, size + 'px');
+size = Math.floor(size * maxW / wdt);
+ctx.font = `${italic? 'italic ': ''}${weight} ${size}px ${famStr}`;
 }
-ctx.fillStyle = c.shadow;
+ctx.fillStyle = shadow;
 ctx.fillText(text, cx, y + 2);
-ctx.fillStyle = c.fill;
+ctx.fillStyle = fill;
 ctx.fillText(text, cx, y);
 };
 
-drawLine(els.top.value.toUpperCase(), PY + PH*0.24, `500 37px "${fam}", sans-serif`);
-drawLine(els.main.value.toUpperCase(), PY + PH*0.52, `800 95px "${fam}", sans-serif`);
-drawLine(els.bottom.value, PY + PH*0.79, `italic 500 43px "Playfair Display", serif`);
+drawLine(els.top.value.toUpperCase(), cy - gap, subPx, fam.sub, '500', false);
+drawLine(els.main.value.toUpperCase(), cy, mainPx, fam.main, '700', false);
+drawLine(els.bottom.value, cy + gap, subPx, fam.sub, '500', true);
 try{ ctx.letterSpacing = '0px';}catch(e){}
 }
 
-['plate','top','main','bottom','font','color'].forEach(id => {
-els[id].addEventListener('input', draw);
-els[id].addEventListener('change', draw);
+function syncLabels(){
+$('mainSizeVal').textContent = els.mainSize.value + 'px';
+$('subSizeVal').textContent = els.subSize.value + 'px';
+$('spacingVal').textContent = els.spacing.value + 'px';
+$('offsetYVal').textContent = els.offsetY.value + 'px';
+}
+
+Object.values(els).forEach(el => {
+el.addEventListener('input', () => { syncLabels(); draw();});
+el.addEventListener('change', () => { syncLabels(); draw();});
+});
+els.colorVal.addEventListener('input', () => { els.colorMode.value = 'custom'; draw();});
+
+$('reset').addEventListener('click', () => {
+els.plate.value = 'silver';
+els.top.value = 'FC BARCELONA';
+els.main.value = 'LIONEL MESSI';
+els.bottom.value = '"The Legend of Barcelona"';
+els.font.value = 'times';
+els.colorMode.value = 'auto';
+els.mainSize.value = 150;
+els.subSize.value = 60;
+els.spacing.value = 150;
+els.offsetY.value = 0;
+syncLabels(); draw();
 });
 
 $('save').addEventListener('click', () => {
+const name = (els.main.value.trim() || 'nameplate').replace(/\s+/g, '_');
 cv.toBlob(blob => {
 const a = document.createElement('a');
 a.href = URL.createObjectURL(blob);
-a.download = 'nameplate.png';
+a.download = name + '.png';
 a.click();
 setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }, 'image/png');
 });
 
+syncLabels();
 if(document.fonts && document.fonts.ready){ document.fonts.ready.then(draw);}
 </script>
 </body>
